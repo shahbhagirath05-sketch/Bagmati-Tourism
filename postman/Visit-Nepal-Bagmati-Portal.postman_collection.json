@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "Visit Nepal - Bagmati Pradesh Tourism Portal",
+    "description": "Sprint 1 & Sprint 2 API collection for Auth, Bagmati Tourism Catalog, and Saved Itineraries.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "itineraryId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Info",
+      "item": [
+        {
+          "name": "Root Welcome",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "About API",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/about"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bhagirath Shah\",\n  \"email\": \"bhagirath.demo@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bhagirath.demo@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (Protected)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout User",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tourism Catalog",
+      "item": [
+        {
+          "name": "Get Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tourism/overview"
+          }
+        },
+        {
+          "name": "Get Districts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tourism/districts"
+          }
+        },
+        {
+          "name": "Get Destinations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tourism/destinations"
+          }
+        },
+        {
+          "name": "Get Stays",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tourism/stays"
+          }
+        },
+        {
+          "name": "Get Foods",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tourism/foods"
+          }
+        },
+        {
+          "name": "Get Guides",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tourism/guides"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saved Itineraries (Protected)",
+      "item": [
+        {
+          "name": "List My Itineraries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/itineraries"
+          }
+        },
+        {
+          "name": "Save Itinerary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Kathmandu & Bhaktapur 3-Day Heritage\",\n  \"totalDays\": 3,\n  \"items\": [\n    {\n      \"id\": \"dest-1\",\n      \"day\": 1,\n      \"name\": \"Pashupatinath Temple\",\n      \"districtName\": \"Kathmandu\",\n      \"estCost\": 20\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/itineraries"
+          }
+        },
+        {
+          "name": "Delete Itinerary",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/itineraries/{{itineraryId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
