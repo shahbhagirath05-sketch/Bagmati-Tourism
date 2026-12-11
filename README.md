@@ -27,3 +27,15 @@ Full-stack **Visit Nepal & Bagmati Pradesh Tourism & Tourist Guide** application
    - **Register Page** (`/register`) — `frontend/src/pages/Register.jsx`
    - **Terms & Conditions Page** (`/terms`) — `frontend/src/pages/Terms.jsx`
    - **404 Page** (`*`) — `frontend/src/pages/NotFound.jsx`
+
+## Sprint 3 Deliverables
+1. **Backend Auth & CORS Updates (`backend/`)**
+   - `server.js` — Added credentialed CORS headers (`CLIENT_URL`) alongside Vite `/api` proxy support for `/api/auth` and `/api/itineraries`.
+   - `src/controllers/authController.js` — Updated `login` to return `created_at` alongside `id`, `name`, `email`, and `role` (matching `register` and `me`), while issuing the `httpOnly` JWT cookie (`token`).
+2. **Frontend Auth Integration & Routing (`frontend/src/`)**
+   - `App.jsx` — Hydrates the active user session via `GET /api/auth/me` with an `authLoading` guard, handles `POST /api/auth/logout`, and mounts the `/dashboard` route.
+   - `pages/Register.jsx` — Connects registration form to `POST /api/auth/register`, creates hashed-password users in PostgreSQL, and redirects to `/login`.
+   - `pages/Login.jsx` — Connects login form to `POST /api/auth/login` (`credentials: "include"`), updates session state, and redirects to `/dashboard`.
+   - `components/layout/Navbar.jsx` & `components/landing/CallToAction.jsx` — Adds `Dashboard` links and authenticated user controls (`Namaste, <name>`, `Log out`).
+3. **Dashboard Page Implemented**
+   - **Dashboard Page** (`/dashboard`) — `frontend/src/pages/Dashboard.jsx` verifies the authenticated session via `GET /api/auth/me`, displays the user's **User Name**, **Role**, **Email**, and **Date & Time Created** (`created_at`), and lists/deletes saved Bagmati itineraries from `/api/itineraries`.
