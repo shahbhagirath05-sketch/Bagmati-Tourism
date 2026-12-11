@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
@@ -7,7 +7,7 @@ import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import { validateRegister } from "../utils/validators";
 
-export default function Register() {
+export default function Register({ user }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -19,6 +19,10 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   function handleChange(event) {
     const { name, type, checked, value } = event.target;
