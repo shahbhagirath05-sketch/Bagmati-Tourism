@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
@@ -7,13 +7,17 @@ import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import { validateLogin } from "../utils/validators";
 
-export default function Login({ onAuthSuccess }) {
+export default function Login({ user, onAuthSuccess }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(location.state?.message || "");
   const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   function handleChange(e) {
     setForm((current) => ({ ...current, [e.target.name]: e.target.value }));
@@ -38,7 +42,7 @@ export default function Login({ onAuthSuccess }) {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Unable to log in");
       if (onAuthSuccess) onAuthSuccess(result.user);
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       setMessage(error.message || "Unable to connect to the server");
     } finally {
