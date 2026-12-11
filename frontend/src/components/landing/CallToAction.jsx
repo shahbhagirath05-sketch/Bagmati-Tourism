@@ -14,11 +14,21 @@ export default function CallToAction({ user }) {
             Create your free traveler account to save Bagmati Pradesh trip plans
             and access your itinerary from any device.
           </p>
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             {user ? (
-              <Button as="a" href="#itinerary" variant="light">
-                Go to Itinerary Builder
-              </Button>
+              <>
+                <Button as={Link} to="/dashboard" variant="light">
+                  Go to Dashboard
+                </Button>
+                <Button
+                  as="a"
+                  href="#itinerary"
+                  variant="outline"
+                  className="border-white text-white hover:bg-brand-700"
+                >
+                  Itinerary Builder
+                </Button>
+              </>
             ) : (
               <Button as={Link} to="/register" variant="light">
                 Create an account
