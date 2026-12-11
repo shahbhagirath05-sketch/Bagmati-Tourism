@@ -29,9 +29,13 @@ Full-stack **Visit Nepal & Bagmati Pradesh Tourism & Tourist Guide** application
    - **404 Page** (`*`) — `frontend/src/pages/NotFound.jsx`
 
 ## Sprint 3 Deliverables
-1. **Login & Register Connected to Backend**
-   - `frontend/src/pages/Register.jsx` submits `POST /api/auth/register` to create users in PostgreSQL (`users` table with hashed passwords via `bcryptjs`).
-   - `frontend/src/pages/Login.jsx` submits `POST /api/auth/login` with `credentials: "include"` to receive an `httpOnly` JWT cookie (`token`) and redirects to `/dashboard`.
-   - `backend/src/controllers/authController.js` (`register`, `login`, `me`, `logout`) returns `id`, `name`, `email`, `role`, and `created_at`.
-2. **Dashboard Page (`/dashboard`)**
-   - `frontend/src/pages/Dashboard.jsx` protects the route via `/api/auth/me` and displays the authenticated user's **Name**, **Role**, **Email**, and **Account Created Date & Time** (`created_at`), along with saved Bagmati itineraries from `/api/itineraries`.
+1. **Backend Auth & CORS Updates (`backend/`)**
+   - `server.js` — Added credentialed CORS headers (`CLIENT_URL`) alongside Vite `/api` proxy support for `/api/auth` and `/api/itineraries`.
+   - `src/controllers/authController.js` — Updated `login` to return `created_at` alongside `id`, `name`, `email`, and `role` (matching `register` and `me`), while issuing the `httpOnly` JWT cookie (`token`).
+2. **Frontend Auth Integration & Routing (`frontend/src/`)**
+   - `App.jsx` — Hydrates the active user session via `GET /api/auth/me` with an `authLoading` guard, handles `POST /api/auth/logout`, and mounts the `/dashboard` route.
+   - `pages/Register.jsx` — Connects registration form to `POST /api/auth/register`, creates hashed-password users in PostgreSQL, and redirects to `/login`.
+   - `pages/Login.jsx` — Connects login form to `POST /api/auth/login` (`credentials: "include"`), updates session state, and redirects to `/dashboard`.
+   - `components/layout/Navbar.jsx` & `components/landing/CallToAction.jsx` — Adds `Dashboard` links and authenticated user controls (`Namaste, <name>`, `Log out`).
+3. **Dashboard Page Implemented**
+   - **Dashboard Page** (`/dashboard`) — `frontend/src/pages/Dashboard.jsx` verifies the authenticated session via `GET /api/auth/me`, displays the user's **User Name**, **Role**, **Email**, and **Date & Time Created** (`created_at`), and lists/deletes saved Bagmati itineraries from `/api/itineraries`.
