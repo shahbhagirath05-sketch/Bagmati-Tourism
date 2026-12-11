@@ -4,11 +4,13 @@ import Layout from "./components/layout/Layout";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
 import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 
 function App() {
   const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -20,6 +22,8 @@ function App() {
         if (!cancelled && data?.user) setUser(data.user);
       } catch {
         // Backend not started yet or not logged in
+      } finally {
+        if (!cancelled) setAuthLoading(false);
       }
     }
     loadSession();
@@ -44,8 +48,22 @@ function App() {
     <Routes>
       <Route element={<Layout user={user} onLogout={handleLogout} />}>
         <Route path="/" element={<Home user={user} />} />
-        <Route path="/login" element={<Login onAuthSuccess={setUser} />} />
-        <Route path="/register" element={<Register />} />
+        <Route
+          path="/login"
+          element={<Login user={user} onAuthSuccess={setUser} />}
+        />
+        <Route path="/register" element={<Register user={user} />} />
+        <Route
+          path="/dashboard"
+          element={
+            <Dashboard
+              user={user}
+              authLoading={authLoading}
+              onUserLoaded={setUser}
+              onLogout={handleLogout}
+            />
+          }
+        />
         <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />
       </Route>

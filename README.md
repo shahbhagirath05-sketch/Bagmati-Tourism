@@ -27,3 +27,11 @@ Full-stack **Visit Nepal & Bagmati Pradesh Tourism & Tourist Guide** application
    - **Register Page** (`/register`) — `frontend/src/pages/Register.jsx`
    - **Terms & Conditions Page** (`/terms`) — `frontend/src/pages/Terms.jsx`
    - **404 Page** (`*`) — `frontend/src/pages/NotFound.jsx`
+
+## Sprint 3 Deliverables
+1. **Login & Register Connected to Backend**
+   - `frontend/src/pages/Register.jsx` submits `POST /api/auth/register` to create users in PostgreSQL (`users` table with hashed passwords via `bcryptjs`).
+   - `frontend/src/pages/Login.jsx` submits `POST /api/auth/login` with `credentials: "include"` to receive an `httpOnly` JWT cookie (`token`) and redirects to `/dashboard`.
+   - `backend/src/controllers/authController.js` (`register`, `login`, `me`, `logout`) returns `id`, `name`, `email`, `role`, and `created_at`.
+2. **Dashboard Page (`/dashboard`)**
+   - `frontend/src/pages/Dashboard.jsx` protects the route via `/api/auth/me` and displays the authenticated user's **Name**, **Role**, **Email**, and **Account Created Date & Time** (`created_at`), along with saved Bagmati itineraries from `/api/itineraries`.

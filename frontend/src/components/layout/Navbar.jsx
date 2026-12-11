@@ -37,9 +37,15 @@ export default function Navbar({ user, onLogout }) {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <span className="text-sm font-medium text-slate-700">
+              <Button as={Link} to="/dashboard" variant="ghost">
+                Dashboard
+              </Button>
+              <Link
+                to="/dashboard"
+                className="text-sm font-medium text-slate-700 hover:text-brand-700"
+              >
                 Namaste, {user.name}
-              </span>
+              </Link>
               <Button variant="outline" onClick={onLogout}>
                 Log out
               </Button>
@@ -82,15 +88,25 @@ export default function Navbar({ user, onLogout }) {
 
             <div className="mt-2 flex flex-col gap-2">
               {user ? (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    onLogout();
-                    setOpen(false);
-                  }}
-                >
-                  Log out ({user.name})
-                </Button>
+                <>
+                  <Button
+                    as={Link}
+                    to="/dashboard"
+                    variant="ghost"
+                    onClick={() => setOpen(false)}
+                  >
+                    Dashboard ({user.name})
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      onLogout();
+                      setOpen(false);
+                    }}
+                  >
+                    Log out
+                  </Button>
+                </>
               ) : (
                 <>
                   <Button
