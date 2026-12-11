@@ -12,6 +12,18 @@ import itineraryRoutes from "./src/routes/itineraryRoutes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8000;
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", CLIENT_URL);
+  res.header("Access-Control-Allow-Credentials", "true");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 app.use(express.json());
 app.use(cookieParser());
