@@ -3,6 +3,8 @@ import Container from "../layout/Container";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
+import { useToast } from "../../hooks/useToast";
+import { saveItinerary } from "../../api/itineraries";
 import { ITINERARY_TEMPLATES } from "../../data/bagmatiData";
 
 export default function ItineraryBuilder({
@@ -16,6 +18,7 @@ export default function ItineraryBuilder({
   onClearAll,
   user,
 }) {
+  const toast = useToast();
   const [selectedDay, setSelectedDay] = useState(1);
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
@@ -110,27 +113,22 @@ export default function ItineraryBuilder({
     setSaving(true);
     setStatusMsg({ type: "success", text: "" });
     try {
-      const res = await fetch("/api/itineraries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          title: planName,
-          totalDays,
-          items,
-        }),
+      const data = await saveItinerary({
+        title: planName,
+        totalDays,
+        items,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Could not save itinerary");
       setStatusMsg({
         type: "success",
         text: `Saved "${data.itinerary.title}" to your traveler account!`,
       });
+      toast(`Saved "${data.itinerary.title}"!`);
     } catch (err) {
       setStatusMsg({
         type: "error",
         text: err.message || "Unable to connect to backend server.",
       });
+      toast(err.message || "Unable to save itinerary", "error");
     } finally {
       setSaving(false);
     }

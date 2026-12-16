@@ -8,6 +8,8 @@ import {
   ITINERARY_TEMPLATES,
   WEATHER_DATA,
 } from "../data/bagmatiData.js";
+import { listPublishedGuides } from "../models/guideModel.js";
+import { listDestinations } from "../models/destinationModel.js";
 
 export function getOverview(req, res) {
   res.json({
@@ -23,8 +25,17 @@ export function getDistricts(req, res) {
   res.json(DISTRICTS);
 }
 
-export function getDestinations(req, res) {
+export async function getDestinations(req, res) {
   const { district, category, search } = req.query;
+  try {
+    const dbDestinations = await listDestinations({ district, category, search });
+    if (Array.isArray(dbDestinations) && dbDestinations.length > 0) {
+      return res.json(dbDestinations);
+    }
+  } catch {
+    // Fallback to static catalog if database is unavailable
+  }
+
   const filtered = DESTINATIONS.filter((item) => {
     const matchDistrict = !district || district === "all" || item.district === district;
     const matchCategory = !category || category === "all" || item.category === category;
@@ -55,8 +66,26 @@ export function getFoods(req, res) {
   res.json(filtered);
 }
 
-export function getGuides(req, res) {
-  res.json(GUIDES);
+export async function getGuides(req, res) {
+  let dbGuides = [];
+  try {
+    const rows = await listPublishedGuides();
+    dbGuides = rows.map((row) => ({
+      id: `user-${row.user_id}`,
+      name: row.name,
+      title: row.title,
+      district: row.district,
+      languages: Array.isArray(row.languages) ? row.languages : [],
+      avatar_path: row.avatar_path,
+      avatar: null,
+      pricePerDay: row.price_per_day,
+      bio: row.bio,
+      isVerifiedAccount: true,
+    }));
+  } catch {
+    // Fallback to catalog guides if database is unavailable
+  }
+  res.json([...dbGuides, ...GUIDES]);
 }
 
 export function getTemplates(req, res) {
