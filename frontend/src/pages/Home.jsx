@@ -10,6 +10,7 @@ import GoogleMapsExplorer from "../components/tourism/GoogleMapsExplorer";
 import ItineraryBuilder from "../components/tourism/ItineraryBuilder";
 import GuideDirectory from "../components/tourism/GuideDirectory";
 import VisitorTools from "../components/tourism/VisitorTools";
+import { useAuth } from "../hooks/useAuth";
 import {
   DISTRICTS,
   DESTINATIONS,
@@ -19,7 +20,8 @@ import {
   ITINERARY_TEMPLATES,
 } from "../data/bagmatiData";
 
-export default function Home({ user }) {
+export default function Home() {
+  const { user } = useAuth();
   const [searchKeyword, setSearchKeyword] = useState("");
   const [activeDistrict, setActiveDistrict] = useState("all");
 
