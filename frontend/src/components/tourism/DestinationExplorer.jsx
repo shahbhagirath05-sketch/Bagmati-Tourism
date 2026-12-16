@@ -120,9 +120,6 @@ export default function DestinationExplorer({
                   <span className="absolute left-3 top-3 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-semibold text-white">
                     {item.districtName}
                   </span>
-                  <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-900">
-                    ★ {item.rating}
-                  </span>
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
