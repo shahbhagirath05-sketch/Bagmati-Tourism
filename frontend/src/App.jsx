@@ -1,74 +1,67 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/layout/Layout";
-import Home from "./pages/Home";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
+import RoleRoute from "./routes/RoleRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Dashboard from "./pages/Dashboard";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
+import { api } from "./api/client";
 
-function App() {
-  const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
+const Home = lazy(() => import("./pages/Home"));
+const About = lazy(() => import("./pages/About"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Profile = lazy(() => import("./pages/Profile"));
+const GuideDashboard = lazy(() => import("./pages/GuideDashboard"));
+const ManageDestinations = lazy(() => import("./pages/ManageDestinations"));
+const AdminUsers = lazy(() => import("./pages/AdminUsers"));
 
+export default function App() {
   useEffect(() => {
-    let cancelled = false;
-    async function loadSession() {
-      try {
-        const res = await fetch("/api/auth/me", { credentials: "include" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!cancelled && data?.user) setUser(data.user);
-      } catch {
-        // Backend not started yet or not logged in
-      } finally {
-        if (!cancelled) setAuthLoading(false);
-      }
-    }
-    loadSession();
-    return () => {
-      cancelled = true;
-    };
+    api("/health").catch(() => {});
   }, []);
 
-  async function handleLogout() {
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-    } catch {
-      // Ignore network errors on logout
-    }
-    setUser(null);
-  }
-
   return (
-    <Routes>
-      <Route element={<Layout user={user} onLogout={handleLogout} />}>
-        <Route path="/" element={<Home user={user} />} />
-        <Route
-          path="/login"
-          element={<Login user={user} onAuthSuccess={setUser} />}
-        />
-        <Route path="/register" element={<Register user={user} />} />
-        <Route
-          path="/dashboard"
-          element={
-            <Dashboard
-              user={user}
-              authLoading={authLoading}
-              onUserLoaded={setUser}
-              onLogout={handleLogout}
-            />
-          }
-        />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+    <Suspense
+      fallback={
+        <p className="p-10 text-center text-slate-600">Loading Page...</p>
+      }
+    >
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route element={<RoleRoute roles={["guide", "admin"]} />}>
+              <Route path="/guide" element={<GuideDashboard />} />
+              <Route
+                path="/manage/destinations"
+                element={<ManageDestinations />}
+              />
+            </Route>
+            <Route element={<RoleRoute roles={["admin"]} />}>
+              <Route path="/admin/users" element={<AdminUsers />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }
-
-export default App;
