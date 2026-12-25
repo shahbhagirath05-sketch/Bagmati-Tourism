@@ -1,13 +1,17 @@
-import Card from "../ui/Card";
-
 export default function FeatureCard({ number, title, description }) {
   return (
-    <Card>
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 font-bold text-brand-700">
-        {number}
+    <div className="border-t-2 border-stone-900 bg-white/80 p-5 pt-4 ring-1 ring-stone-200">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-700">
+          Section {String(number).padStart(2, "0")}
+        </span>
       </div>
-      <h3 className="mt-4 text-lg font-semibold text-slate-900">{title}</h3>
-      <p className="mt-2 text-slate-600">{description}</p>
-    </Card>
+      <h3 className="font-display mt-3 text-xl font-bold text-stone-900">
+        {title}
+      </h3>
+      <p className="mt-2 text-sm leading-relaxed text-stone-600">
+        {description}
+      </p>
+    </div>
   );
 }
