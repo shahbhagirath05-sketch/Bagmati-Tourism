@@ -203,6 +203,12 @@ export default function Dashboard() {
                 </Button>
               </>
             )}
+            <Button as={Link} to="/documents" variant="outline">
+              Permit Vault
+            </Button>
+            <Button as={Link} to="/destinations" variant="outline">
+              Field Reviews
+            </Button>
             <Button as={Link} to="/profile" variant="outline">
               Edit Profile
             </Button>
