@@ -63,11 +63,19 @@ Full-stack **Visit Nepal & Bagmati Pradesh Tourism & Tourist Guide** application
    - `utils/urls.js` & strengthened `utils/validators.js` (`validateRegister`, `validateLogin`, `validateForgot`, `validateReset`, `validateDestinationForm`).
    - `App.jsx` — Lazy-loaded routes wrapped in `Suspense`, `GuestRoute`, `ProtectedRoute`, and `RoleRoute`.
    - `public/favicon.svg` & `.env.example` added.
-3. **Full Destinations & Itineraries CRUD + RBAC (`/api/destinations`, `/api/itineraries`)**
-   - `backend/src/models/destinationModel.js` — PostgreSQL `destinations` table auto-seeded on startup.
-   - `backend/src/controllers/destinationController.js` & `backend/src/routes/destinationRoutes.js` — Public `GET /api/destinations` & `GET /api/destinations/:id`; `guide` + `admin` `POST` & `PUT`; `admin`-only `DELETE`.
-   - `backend/src/controllers/itineraryController.js` & `backend/src/routes/itineraryRoutes.js` — Owner-or-`admin` `PUT /api/itineraries/:id` and `DELETE /api/itineraries/:id`, plus inline editing in `pages/Dashboard.jsx`.
-   - `backend/src/utils/validator.js` — Enforced registration name length, password complexity (min 8 chars with letter and digit), email validation, and destination payload validation.
+4. **Final Project Deliverables (User & Admin CRUDs, Mandatory User Avatars, File Uploads & Editorial UI)**
+   - **Mandatory User Profile Picture vs. Optional Admin Avatar**:
+     - `POST /api/auth/register` runs `uploadAvatar` + `checkFileSignature` and requires a JPG/PNG/WebP picture for traveler signups (`frontend/src/pages/Register.jsx`).
+     - `DELETE /api/profile/avatar` permits admins (`role === "admin"`) to remove their avatar (`403` for regular users), and `ProtectedRoute.jsx` redirects non-admin users without an avatar to `/profile`.
+     - `POST /api/admin/users` & `DELETE /api/admin/users/:id` in `adminRoutes.js` allow administrators to create users/admins (avatar optional only for `admin`) and remove accounts (`frontend/src/pages/AdminUsers.jsx`).
+   - **Additional Full CRUD Modules & File Uploads**:
+     - **Travel Permits & Documents Vault (`/api/documents`, `/documents`)** — `documentModel.js`, `documentController.js`, `documentRoutes.js`, `TravelDocuments.jsx`. Users upload PDF/JPG/PNG/WebP permits (`uploadDocument` + magic-byte validation); Admins can verify/reject submissions and publish official province brochures (`isOfficial`).
+     - **Destination Field Reviews (`/api/reviews`, `/destinations`)** — `reviewModel.js`, `reviewController.js`, `reviewRoutes.js`, `Destinations.jsx`. Travelers create, edit, and delete reviews with optional field photo uploads (`uploadReviewPhoto`); Admins can feature, hide, or remove reviews.
+     - **Destination Image Upload (`POST / PUT /api/destinations`)** — Guides & Admins can attach uploaded image files (`uploadDestinationImage`) alongside destination details in `ManageDestinations.jsx`.
+   - **Responsive Classroom Pages & Custom Photography (`frontend/public/images/`)**:
+     - Editorial Warm Ivory + Crimson & Mountain Pine typography (`Fraunces` + `Plus Jakarta Sans`), full-width `max-w-[1600px]` responsive layout (`Container.jsx`), dedicated `/destinations`, `/guides`, `/documents`, `/about`, `/profile`, `/guide`, `/manage/destinations`, and `/admin/users` pages, and custom Bagmati photography (`bagmati-hero.jpg`, `langtang-trek.jpg`, `chitwan-safari.jpg`, `bhaktapur-heritage.jpg`).
+   - **Complete Postman Collection**:
+     - `postman/Visit-Nepal-Bagmati-Portal.postman_collection.json` updated across 10 folders covering every endpoint.
 
 ## Guide Role Workflow
 1. **Backend (`backend/`)**

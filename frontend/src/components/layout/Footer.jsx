@@ -12,11 +12,17 @@ export default function Footer() {
           <Logo className="h-7 w-7" />
           <p>Visit Nepal — Bagmati Pradesh Tourism &amp; Tourist Guide Portal</p>
         </div>
-        <div className="flex items-center gap-4">
-          <Link to="/about" className="font-medium text-slate-700 hover:text-brand-700">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link to="/destinations" className="font-medium text-stone-700 hover:text-brand-700">
+            Destinations
+          </Link>
+          <Link to="/guides" className="font-medium text-stone-700 hover:text-brand-700">
+            Guides
+          </Link>
+          <Link to="/about" className="font-medium text-stone-700 hover:text-brand-700">
             About
           </Link>
-          <Link to="/terms" className="font-medium text-slate-700 hover:text-brand-700">
+          <Link to="/terms" className="font-medium text-stone-700 hover:text-brand-700">
             Terms &amp; Conditions
           </Link>
           <span>&copy; {year} All rights reserved</span>

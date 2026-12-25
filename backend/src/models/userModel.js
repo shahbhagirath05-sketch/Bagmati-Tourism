@@ -58,14 +58,27 @@ export async function findById(id) {
   return result.rows[0];
 }
 
-export async function createUser(name, email, passwordHash) {
+export async function createUser(
+  name,
+  email,
+  passwordHash,
+  { role = "traveler", avatarPath = null } = {}
+) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash)
-     VALUES ($1, $2, $3)
+    `INSERT INTO users (name, email, password_hash, role, avatar_path)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash]
+    [name, email, passwordHash, role, avatarPath]
   );
   return result.rows[0];
+}
+
+export async function deleteUserById(id) {
+  const result = await pool.query(
+    `DELETE FROM users WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+    [id]
+  );
+  return result.rows[0] || null;
 }
 
 export async function setAvatar(id, avatarPath) {

@@ -21,6 +21,12 @@ export async function updateAvatar(req, res) {
 }
 
 export async function deleteAvatar(req, res) {
+  if (req.user.role !== "admin") {
+    throw new AppError(
+      "Profile picture is mandatory for user accounts. Upload a new photo to replace it.",
+      403
+    );
+  }
   const oldPath = req.user.avatar_path;
   const user = await setAvatar(req.user.id, null);
   await removeUpload(oldPath);

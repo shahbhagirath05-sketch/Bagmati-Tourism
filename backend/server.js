@@ -16,6 +16,8 @@ import tourismRoutes from "./src/routes/tourismRoutes.js";
 import destinationRoutes from "./src/routes/destinationRoutes.js";
 import itineraryRoutes from "./src/routes/itineraryRoutes.js";
 import guideRoutes from "./src/routes/guideRoutes.js";
+import documentRoutes from "./src/routes/documentRoutes.js";
+import reviewRoutes from "./src/routes/reviewRoutes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8000;
@@ -34,6 +36,19 @@ app.use(logger);
 app.use(
   "/uploads/avatars",
   express.static(path.join(UPLOAD_ROOT, "avatars"), { maxAge: "7d" })
+);
+app.use(
+  "/uploads/destinations",
+  express.static(path.join(UPLOAD_ROOT, "destinations"), { maxAge: "7d" })
+);
+app.use(
+  "/uploads/reviews",
+  express.static(path.join(UPLOAD_ROOT, "reviews"), { maxAge: "7d" })
+);
+app.use(
+  "/uploads/documents",
+  protect,
+  express.static(path.join(UPLOAD_ROOT, "documents"), { maxAge: "1d" })
 );
 
 app.get("/", (req, res) => {
@@ -54,6 +69,8 @@ app.use("/api/tourism", tourismRoutes);
 app.use("/api/destinations", destinationRoutes);
 app.use("/api/itineraries", protect, itineraryRoutes);
 app.use("/api/guides", protect, guideRoutes);
+app.use("/api/documents", protect, documentRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 app.get("/api/about", (req, res) => {
   res.json({
