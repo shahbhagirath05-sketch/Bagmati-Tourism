@@ -14,6 +14,9 @@ import { api } from "./api/client";
 
 const Home = lazy(() => import("./pages/Home"));
 const About = lazy(() => import("./pages/About"));
+const Destinations = lazy(() => import("./pages/Destinations"));
+const Guides = lazy(() => import("./pages/Guides"));
+const TravelDocuments = lazy(() => import("./pages/TravelDocuments"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const GuideDashboard = lazy(() => import("./pages/GuideDashboard"));
@@ -34,6 +37,8 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/destinations" element={<Destinations />} />
+          <Route path="/guides" element={<Guides />} />
           <Route path="/about" element={<About />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -47,6 +52,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/documents" element={<TravelDocuments />} />
             <Route element={<RoleRoute roles={["guide", "admin"]} />}>
               <Route path="/guide" element={<GuideDashboard />} />
               <Route
