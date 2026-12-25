@@ -1,6 +1,7 @@
 import { AppError } from "../utils/AppError.js";
 import { DISTRICTS } from "../data/bagmatiData.js";
 import { validateDestination } from "../utils/validator.js";
+import { removeUpload } from "../utils/files.js";
 import {
   listDestinations,
   findDestinationById,
@@ -38,7 +39,7 @@ function normalizePayload(body) {
     image:
       typeof body.image === "string" && body.image.trim()
         ? body.image.trim()
-        : "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1000&q=80",
+        : "/images/bagmati-hero.jpg",
     shortDesc: body.shortDesc.trim(),
     fullDesc:
       typeof body.fullDesc === "string" && body.fullDesc.trim()
@@ -87,32 +88,71 @@ export async function getDestinationById(req, res) {
   res.json({ destination });
 }
 
-export async function addDestination(req, res) {
-  const error = validateDestination(req.body);
-  if (error) {
-    throw new AppError(error, 400);
+function toRelativeUpload(urlOrPath) {
+  if (typeof urlOrPath !== "string") return "";
+  if (urlOrPath.startsWith("/uploads/destinations/")) {
+    return urlOrPath.slice("/uploads/".length);
   }
-  const payload = normalizePayload(req.body);
-  const destination = await createDestination(payload, req.user.id);
-  res.status(201).json({ message: "Destination created", destination });
+  return "";
+}
+
+export async function addDestination(req, res) {
+  const uploadedRelative = req.file ? `destinations/${req.file.filename}` : "";
+  try {
+    const error = validateDestination(req.body);
+    if (error) {
+      throw new AppError(error, 400);
+    }
+    const payload = normalizePayload({
+      ...req.body,
+      image: uploadedRelative ? `/uploads/${uploadedRelative}` : req.body.image,
+    });
+    const destination = await createDestination(payload, req.user.id);
+    res.status(201).json({ message: "Destination created", destination });
+  } catch (err) {
+    if (uploadedRelative) {
+      await removeUpload(uploadedRelative);
+    }
+    throw err;
+  }
 }
 
 export async function editDestination(req, res) {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id < 1) {
-    throw new AppError("Invalid destination ID", 400);
+  const uploadedRelative = req.file ? `destinations/${req.file.filename}` : "";
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      throw new AppError("Invalid destination ID", 400);
+    }
+    const existing = await findDestinationById(id);
+    if (!existing) {
+      throw new AppError("Destination not found", 404);
+    }
+    const error = validateDestination(req.body);
+    if (error) {
+      throw new AppError(error, 400);
+    }
+    const nextImage = uploadedRelative
+      ? `/uploads/${uploadedRelative}`
+      : req.body.image || existing.image;
+    const payload = normalizePayload({
+      ...req.body,
+      image: nextImage,
+    });
+    const destination = await updateDestination(id, payload);
+
+    if (uploadedRelative && existing.image && existing.image !== nextImage) {
+      const oldRelative = toRelativeUpload(existing.image);
+      if (oldRelative) await removeUpload(oldRelative);
+    }
+
+    res.json({ message: "Destination updated", destination });
+  } catch (err) {
+    if (uploadedRelative) {
+      await removeUpload(uploadedRelative);
+    }
+    throw err;
   }
-  const existing = await findDestinationById(id);
-  if (!existing) {
-    throw new AppError("Destination not found", 404);
-  }
-  const error = validateDestination(req.body);
-  if (error) {
-    throw new AppError(error, 400);
-  }
-  const payload = normalizePayload(req.body);
-  const destination = await updateDestination(id, payload);
-  res.json({ message: "Destination updated", destination });
 }
 
 export async function removeDestination(req, res) {
@@ -120,9 +160,12 @@ export async function removeDestination(req, res) {
   if (!Number.isInteger(id) || id < 1) {
     throw new AppError("Invalid destination ID", 400);
   }
+  const existing = await findDestinationById(id);
   const deleted = await deleteDestination(id);
   if (!deleted) {
     throw new AppError("Destination not found", 404);
   }
+  const oldRelative = toRelativeUpload(existing?.image);
+  if (oldRelative) await removeUpload(oldRelative);
   res.json({ message: "Destination deleted", destination: deleted });
 }

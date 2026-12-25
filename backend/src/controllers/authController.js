@@ -8,21 +8,39 @@ import {
   clearCookieOptions,
 } from "../utils/token.js";
 import { createUser, findByEmail } from "../models/userModel.js";
+import { removeUpload } from "../utils/files.js";
 
 export async function register(req, res) {
-  const error = validateRegister(req.body);
-  if (error) {
-    throw new AppError(error, 400);
+  const uploadedPath = req.file ? `avatars/${req.file.filename}` : null;
+
+  try {
+    const error = validateRegister(req.body);
+    if (error) {
+      throw new AppError(error, 400);
+    }
+    if (!uploadedPath) {
+      throw new AppError("Profile picture is required for user registration", 400);
+    }
+
+    const name = req.body.name.trim();
+    const email = req.body.email.trim().toLowerCase();
+    const existing = await findByEmail(email);
+    if (existing) {
+      throw new AppError("Email already registered", 409);
+    }
+
+    const passwordHash = await bcrypt.hash(req.body.password, 10);
+    const user = await createUser(name, email, passwordHash, {
+      role: "traveler",
+      avatarPath: uploadedPath,
+    });
+    res.status(201).json({ message: "Registered successfully", user });
+  } catch (err) {
+    if (uploadedPath) {
+      await removeUpload(uploadedPath);
+    }
+    throw err;
   }
-  const name = req.body.name.trim();
-  const email = req.body.email.trim().toLowerCase();
-  const existing = await findByEmail(email);
-  if (existing) {
-    throw new AppError("Email already registered", 409);
-  }
-  const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash);
-  res.status(201).json({ message: "Registered successfully", user });
 }
 
 export async function login(req, res) {
