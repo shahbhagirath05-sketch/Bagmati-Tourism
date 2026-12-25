@@ -6,7 +6,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (loading) {
-    return <p className="p-10 text-center text-slate-600">Loading...</p>;
+    return <p className="p-10 text-center text-stone-600">Loading...</p>;
   }
 
   if (!user) {
@@ -15,6 +15,23 @@ export default function ProtectedRoute() {
         to="/login"
         replace
         state={{ from: location, message: "Please log in to continue." }}
+      />
+    );
+  }
+
+  if (
+    user.role !== "admin" &&
+    !user.avatar_path &&
+    location.pathname !== "/profile"
+  ) {
+    return (
+      <Navigate
+        to="/profile"
+        replace
+        state={{
+          message:
+            "Profile picture is required for traveler and guide accounts. Please upload one to continue.",
+        }}
       />
     );
   }
