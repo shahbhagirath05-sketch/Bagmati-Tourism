@@ -7,13 +7,15 @@ import Logo from "../ui/Logo";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 
-const links = [
-  { label: "Destinations", href: "#destinations" },
+const pageLinks = [
+  { label: "Destinations", to: "/destinations" },
+  { label: "Guides", to: "/guides" },
+  { label: "About", to: "/about" },
+];
+
+const anchorLinks = [
   { label: "Stays", href: "#stays" },
-  { label: "Food", href: "#cuisine" },
-  { label: "Map", href: "#map" },
   { label: "Itinerary", href: "#itinerary" },
-  { label: "Guides", href: "#guides" },
 ];
 
 export default function Navbar() {
@@ -35,37 +37,48 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between">
+    <header className="sticky top-0 z-20 border-b border-stone-200 bg-[#faf7f2]/95 backdrop-blur">
+      <Container className="flex h-16 items-center justify-between gap-4">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-xl font-bold text-brand-700"
+          className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-brand-700"
         >
           <Logo className="h-9 w-9" />
           <span>
-            VisitNepal <span className="text-slate-900">Bagmati</span>
+            VisitNepal <span className="text-stone-900">Bagmati</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 md:flex">
-          {links.map((link) => (
+        <nav className="hidden items-center gap-5 lg:flex">
+          {pageLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="text-sm font-medium text-stone-700 hover:text-brand-700"
+            >
+              {link.label}
+            </Link>
+          ))}
+          {anchorLinks.map((link) => (
             <a
               key={link.href}
               href={`/${link.href}`}
-              className="text-sm font-medium text-slate-600 hover:text-brand-700"
+              className="text-sm font-medium text-stone-600 hover:text-brand-700"
             >
               {link.label}
             </a>
           ))}
-          <Link
-            to="/about"
-            className="text-sm font-medium text-slate-600 hover:text-brand-700"
-          >
-            About
-          </Link>
+          {user && (
+            <Link
+              to="/documents"
+              className="text-sm font-medium text-stone-700 hover:text-brand-700"
+            >
+              Permits Vault
+            </Link>
+          )}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {user ? (
             <>
               <Link
@@ -111,7 +124,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="min-h-11 rounded-lg px-4 font-semibold text-slate-700 hover:bg-slate-100 md:hidden"
+          className="min-h-11 rounded-lg px-4 font-semibold text-stone-700 hover:bg-stone-100 lg:hidden"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
@@ -120,18 +133,37 @@ export default function Navbar() {
       </Container>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
+        <div className="border-t border-stone-200 bg-white lg:hidden">
           <Container className="flex flex-col gap-1 py-3">
-            {links.map((link) => (
+            {pageLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={closeMenu}
+                className="rounded-lg px-3 py-3 text-base font-medium text-stone-700 hover:bg-stone-100"
+              >
+                {link.label}
+              </Link>
+            ))}
+            {anchorLinks.map((link) => (
               <a
                 key={link.href}
                 href={`/${link.href}`}
                 onClick={closeMenu}
-                className="rounded-lg px-3 py-3 text-base text-slate-700 hover:bg-slate-100"
+                className="rounded-lg px-3 py-3 text-base text-stone-700 hover:bg-stone-100"
               >
                 {link.label}
               </a>
             ))}
+            {user && (
+              <Link
+                to="/documents"
+                onClick={closeMenu}
+                className="rounded-lg px-3 py-3 text-base font-medium text-stone-700 hover:bg-stone-100"
+              >
+                Permits Vault
+              </Link>
+            )}
 
             <div className="mt-2 flex flex-col gap-2">
               {user ? (
