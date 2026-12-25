@@ -1,62 +1,43 @@
 {
   "info": {
-    "name": "Visit Nepal - Bagmati Pradesh Tourism Portal",
-    "description": "Sprint 1 & Sprint 2 API collection for Auth, Bagmati Tourism Catalog, and Saved Itineraries.",
+    "name": "Visit Nepal - Bagmati Pradesh Tourism Portal (Complete API)",
+    "description": "Full Postman collection covering Auth (with mandatory user avatar), Password Reset, Profile Avatar Upload, Tourism Catalog, Destinations CRUD + RBAC, Saved Itineraries CRUD, Guide Portal & Bookings CRUD, Travel Documents Upload CRUD + Admin Verification, Reviews CRUD, and Admin Users CRUD.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8000"
-    },
-    {
-      "key": "itineraryId",
-      "value": "1"
-    }
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "destinationId", "value": "1" },
+    { "key": "itineraryId", "value": "1" },
+    { "key": "bookingId", "value": "1" },
+    { "key": "documentId", "value": "1" },
+    { "key": "reviewId", "value": "1" },
+    { "key": "targetUserId", "value": "2" },
+    { "key": "resetToken", "value": "" }
   ],
   "item": [
     {
-      "name": "Health & Info",
+      "name": "1. Health & Info",
       "item": [
-        {
-          "name": "Root Welcome",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/"
-          }
-        },
-        {
-          "name": "Health Check",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/health"
-          }
-        },
-        {
-          "name": "About API",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/about"
-          }
-        }
+        { "name": "Root Welcome", "request": { "method": "GET", "url": "{{baseUrl}}/" } },
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+        { "name": "About API", "request": { "method": "GET", "url": "{{baseUrl}}/api/about" } }
       ]
     },
     {
-      "name": "Auth",
+      "name": "2. Auth & Password Reset",
       "item": [
         {
-          "name": "Register User",
+          "name": "Register User (Multipart + Mandatory Avatar)",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Bhagirath Shah\",\n  \"email\": \"bhagirath.demo@example.com\",\n  \"password\": \"Password123!\"\n}"
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Bhagirath Shah", "type": "text" },
+                { "key": "email", "value": "bhagirath.demo@example.com", "type": "text" },
+                { "key": "password", "value": "Password123!", "type": "text" },
+                { "key": "avatar", "type": "file", "src": "" }
+              ]
             },
             "url": "{{baseUrl}}/api/auth/register"
           }
@@ -65,12 +46,7 @@
           "name": "Login User",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"bhagirath.demo@example.com\",\n  \"password\": \"Password123!\"\n}"
@@ -78,103 +54,276 @@
             "url": "{{baseUrl}}/api/auth/login"
           }
         },
+        { "name": "Get Current User (Me)", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" } },
         {
-          "name": "Get Current User (Protected)",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/auth/me"
-          }
-        },
-        {
-          "name": "Logout User",
+          "name": "Forgot Password",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/auth/logout"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Tourism Catalog",
-      "item": [
-        {
-          "name": "Get Overview",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/tourism/overview"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"bhagirath.demo@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/auth/forgot-password"
           }
         },
         {
-          "name": "Get Districts",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/tourism/districts"
-          }
-        },
-        {
-          "name": "Get Destinations",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/tourism/destinations"
-          }
-        },
-        {
-          "name": "Get Stays",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/tourism/stays"
-          }
-        },
-        {
-          "name": "Get Foods",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/tourism/foods"
-          }
-        },
-        {
-          "name": "Get Guides",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/tourism/guides"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Saved Itineraries (Protected)",
-      "item": [
-        {
-          "name": "List My Itineraries",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/itineraries"
-          }
-        },
-        {
-          "name": "Save Itinerary",
+          "name": "Reset Password",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Kathmandu & Bhaktapur 3-Day Heritage\",\n  \"totalDays\": 3,\n  \"items\": [\n    {\n      \"id\": \"dest-1\",\n      \"day\": 1,\n      \"name\": \"Pashupatinath Temple\",\n      \"districtName\": \"Kathmandu\",\n      \"estCost\": 20\n    }\n  ]\n}"
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"NewPass123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/reset-password"
+          }
+        },
+        { "name": "Logout User", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" } }
+      ]
+    },
+    {
+      "name": "3. Profile Avatar (Protected)",
+      "item": [
+        {
+          "name": "Replace Profile Picture",
+          "request": {
+            "method": "PUT",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "avatar", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/profile/avatar"
+          }
+        },
+        { "name": "Delete Profile Picture (Admin Only)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/profile/avatar" } }
+      ]
+    },
+    {
+      "name": "4. Tourism Catalog",
+      "item": [
+        { "name": "Get Overview", "request": { "method": "GET", "url": "{{baseUrl}}/api/tourism/overview" } },
+        { "name": "Get Districts", "request": { "method": "GET", "url": "{{baseUrl}}/api/tourism/districts" } },
+        { "name": "Get Catalog Destinations", "request": { "method": "GET", "url": "{{baseUrl}}/api/tourism/destinations" } },
+        { "name": "Get Stays", "request": { "method": "GET", "url": "{{baseUrl}}/api/tourism/stays" } },
+        { "name": "Get Foods", "request": { "method": "GET", "url": "{{baseUrl}}/api/tourism/foods" } },
+        { "name": "Get Guides Directory", "request": { "method": "GET", "url": "{{baseUrl}}/api/tourism/guides" } }
+      ]
+    },
+    {
+      "name": "5. Destinations CRUD + RBAC",
+      "item": [
+        { "name": "List Destinations (Public)", "request": { "method": "GET", "url": "{{baseUrl}}/api/destinations" } },
+        { "name": "Get Destination By ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/destinations/{{destinationId}}" } },
+        {
+          "name": "Create Destination (Guide/Admin + Photo Upload)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Gosaikunda High Camp", "type": "text" },
+                { "key": "district", "value": "rasuwa", "type": "text" },
+                { "key": "category", "value": "trekking", "type": "text" },
+                { "key": "rating", "value": "4.9", "type": "text" },
+                { "key": "duration", "value": "3 Days", "type": "text" },
+                { "key": "shortDesc", "value": "Sacred alpine lakes at 4,380m along the Langtang-Helambu trail.", "type": "text" },
+                { "key": "imageFile", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/destinations"
+          }
+        },
+        {
+          "name": "Update Destination (Guide/Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gosaikunda High Camp Updated\",\n  \"district\": \"rasuwa\",\n  \"category\": \"trekking\",\n  \"rating\": 4.9,\n  \"duration\": \"4 Days\",\n  \"shortDesc\": \"Updated alpine route across Lauribina Pass.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/destinations/{{destinationId}}"
+          }
+        },
+        { "name": "Delete Destination (Admin Only)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/destinations/{{destinationId}}" } }
+      ]
+    },
+    {
+      "name": "6. Saved Itineraries CRUD (Protected)",
+      "item": [
+        { "name": "List My Itineraries", "request": { "method": "GET", "url": "{{baseUrl}}/api/itineraries" } },
+        {
+          "name": "Create Itinerary",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Kathmandu & Bhaktapur 3-Day Heritage\",\n  \"totalDays\": 3,\n  \"items\": [{\n    \"id\": \"dest-1\",\n    \"day\": 1,\n    \"name\": \"Pashupatinath Temple\",\n    \"districtName\": \"Kathmandu\",\n    \"estCost\": 20\n  }]\n}"
             },
             "url": "{{baseUrl}}/api/itineraries"
           }
         },
         {
-          "name": "Delete Itinerary",
+          "name": "Update Itinerary (Owner/Admin)",
           "request": {
-            "method": "DELETE",
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Bagmati Heritage 4-Day Route\",\n  \"totalDays\": 4\n}" },
             "url": "{{baseUrl}}/api/itineraries/{{itineraryId}}"
           }
-        }
+        },
+        { "name": "Delete Itinerary (Owner/Admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/itineraries/{{itineraryId}}" } }
+      ]
+    },
+    {
+      "name": "7. Guides & Bookings CRUD (Protected)",
+      "item": [
+        { "name": "Get My Guide Profile", "request": { "method": "GET", "url": "{{baseUrl}}/api/guides/me/profile" } },
+        {
+          "name": "Upsert My Guide Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specialty\": \"Langtang & Gosaikunda Trekking\",\n  \"languages\": [\"English\", \"Nepali\"],\n  \"experience\": \"8 Years\",\n  \"ratePerDayUsd\": 55,\n  \"bio\": \"Licensed Bagmati alpine trek leader.\",\n  \"isPublished\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/guides/me/profile"
+          }
+        },
+        {
+          "name": "Book a Guide (Traveler)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guideName\": \"Pasang Sherpa\",\n  \"startDate\": \"2026-10-15\",\n  \"days\": 4,\n  \"notes\": \"Need TIMS permit assistance.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/guides/bookings"
+          }
+        },
+        { "name": "List My Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/api/guides/bookings/mine" } },
+        { "name": "List Incoming Guide Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/api/guides/bookings/incoming" } },
+        {
+          "name": "Update Booking Status (Guide/Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}" },
+            "url": "{{baseUrl}}/api/guides/bookings/{{bookingId}}/status"
+          }
+        },
+        { "name": "Cancel My Booking (Traveler)", "request": { "method": "PUT", "url": "{{baseUrl}}/api/guides/bookings/{{bookingId}}/cancel" } }
+      ]
+    },
+    {
+      "name": "8. Travel Documents Vault (File Upload CRUD)",
+      "item": [
+        { "name": "List My & Official Documents", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents" } },
+        { "name": "List All Documents (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents?scope=all" } },
+        {
+          "name": "Upload Permit / Brochure File",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Langtang Park Entry Permit", "type": "text" },
+                { "key": "docType", "value": "permit", "type": "text" },
+                { "key": "district", "value": "rasuwa", "type": "text" },
+                { "key": "notes", "value": "Dhunche checkpoint entry", "type": "text" },
+                { "key": "isOfficial", "value": "false", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Update / Verify Document",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Langtang Park Entry Permit (Verified)\",\n  \"status\": \"verified\",\n  \"adminNote\": \"Approved by Bagmati Desk\"\n}"
+            },
+            "url": "{{baseUrl}}/api/documents/{{documentId}}"
+          }
+        },
+        { "name": "Delete Document", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/documents/{{documentId}}" } }
+      ]
+    },
+    {
+      "name": "9. Destination Field Reviews CRUD",
+      "item": [
+        { "name": "List Public Reviews", "request": { "method": "GET", "url": "{{baseUrl}}/api/reviews" } },
+        { "name": "List All Reviews (Admin Moderation)", "request": { "method": "GET", "url": "{{baseUrl}}/api/reviews/manage?scope=all" } },
+        {
+          "name": "Create Review (+ Optional Photo Upload)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "destinationSlug", "value": "pashupatinath", "type": "text" },
+                { "key": "destinationName", "value": "Pashupatinath Temple", "type": "text" },
+                { "key": "district", "value": "kathmandu", "type": "text" },
+                { "key": "rating", "value": "5", "type": "text" },
+                { "key": "title", "value": "Evening Bagmati Aarti Experience", "type": "text" },
+                { "key": "comment", "value": "Arrive before 5:30 PM on the east bank steps for the clearest view.", "type": "text" },
+                { "key": "photo", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/reviews"
+          }
+        },
+        {
+          "name": "Update / Moderate Review",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"title\": \"Updated Bagmati Aarti Notes\",\n  \"comment\": \"East terrace seating fills quickly on Monday evenings.\",\n  \"status\": \"featured\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews/{{reviewId}}"
+          }
+        },
+        { "name": "Delete Review", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/reviews/{{reviewId}}" } }
+      ]
+    },
+    {
+      "name": "10. Admin Users CRUD (Admin Only)",
+      "item": [
+        { "name": "List All Users", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" } },
+        {
+          "name": "Create User / Admin (Avatar Optional Only for Admin)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Admin Dispatch", "type": "text" },
+                { "key": "email", "value": "admin.new@example.com", "type": "text" },
+                { "key": "password", "value": "Password123!", "type": "text" },
+                { "key": "role", "value": "admin", "type": "text" },
+                { "key": "avatar", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"guide\"\n}" },
+            "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}/role"
+          }
+        },
+        { "name": "Delete User", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}" } }
       ]
     }
   ]

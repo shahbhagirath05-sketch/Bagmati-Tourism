@@ -1,4 +1,19 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const AVATAR_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+
+export function validateAvatarFile(file, required = true) {
+  if (!file) {
+    return required ? "Profile picture is required (JPG, PNG, or WebP)" : "";
+  }
+  if (!AVATAR_MIME_TYPES.includes(file.type)) {
+    return "Profile picture must be a JPG, PNG, or WebP image";
+  }
+  if (file.size > AVATAR_MAX_BYTES) {
+    return "Profile picture must be smaller than 2 MB";
+  }
+  return "";
+}
 
 export function validateLogin({ email, password }) {
   const errors = {};
@@ -19,6 +34,8 @@ export function validateRegister({
   password,
   confirmPassword,
   acceptTerms,
+  avatarFile,
+  requireAvatar = true,
 }) {
   const errors = {};
   const cleanName = typeof name === "string" ? name.trim() : "";
@@ -47,6 +64,12 @@ export function validateRegister({
   if (typeof confirmPassword !== "string" || confirmPassword !== password) {
     errors.confirmPassword = "Passwords do not match";
   }
+
+  const avatarError = validateAvatarFile(avatarFile, requireAvatar);
+  if (avatarError) {
+    errors.avatar = avatarError;
+  }
+
   if (!acceptTerms) {
     errors.acceptTerms = "You must accept the Terms and Conditions";
   }
