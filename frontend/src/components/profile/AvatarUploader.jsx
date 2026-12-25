@@ -91,8 +91,17 @@ export default function AvatarUploader() {
     }
   }
 
+  const isAdmin = user?.role === "admin";
+
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-[#faf7f2] px-3 py-2 text-xs">
+        <span className="font-semibold text-stone-700">
+          {isAdmin
+            ? "Administrator policy: Profile picture is optional"
+            : "User policy: Profile picture is mandatory (replace with a new photo anytime)"}
+        </span>
+      </div>
       <Alert type="success">{notice}</Alert>
       <Alert>{error}</Alert>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
@@ -118,7 +127,7 @@ export default function AvatarUploader() {
         <Button onClick={handleUpload} disabled={!file || busy}>
           {busy ? "Working..." : "Upload picture"}
         </Button>
-        {user.avatar_path && (
+        {isAdmin && user.avatar_path && (
           <Button variant="outline" onClick={handleRemove} disabled={busy}>
             Remove picture
           </Button>
