@@ -5,36 +5,48 @@ const features = [
   {
     title: "13 Bagmati Districts",
     description:
-      "Filter destinations across Kathmandu, Lalitpur, Bhaktapur, Rasuwa, Chitwan, Dolakha, and more.",
+      "Navigate verified heritage squares, alpine passes, and buffer reserves from Dolakha to Chitwan.",
   },
   {
-    title: "Stays & Local Food",
+    title: "Verified Stays & Cuisine",
     description:
-      "Discover heritage hotels, mountain lodges, and regional foods like Juju Dhau and Yak Cheese.",
+      "Compare courtyard Newari stays, high-altitude teahouses, and authentic local food spots.",
   },
   {
-    title: "Certified Guides",
+    title: "Permits & Travel Vault",
     description:
-      "Browse multilingual licensed trekking, cultural, wildlife, and adventure guides.",
+      "Upload TIMS cards, national park permits, and ID documents with real admin verification status.",
   },
   {
-    title: "Saved Itineraries",
+    title: "Licensed Field Guides",
     description:
-      "Build day-by-day plans, calculate USD/NPR budgets, and save trips to your account.",
+      "Book multilingual trekking and heritage guides, schedule routes, and publish destination reviews.",
   },
 ];
 
 export default function Features() {
   return (
-    <section id="features" className="scroll-mt-16 py-14 sm:py-16">
+    <section
+      id="features"
+      className="scroll-mt-16 border-b border-stone-200 bg-[#f5efe6] py-12 sm:py-16"
+    >
       <Container>
-        <h2 className="text-center text-3xl font-bold text-slate-900 sm:text-4xl">
-          Everything for your Bagmati journey
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
-          One full-stack tourism portal built for travelers exploring Province No. 3 of Nepal.
-        </p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-700">
+              Field Capabilities
+            </p>
+            <h2 className="font-display mt-2 text-3xl font-bold text-stone-900 sm:text-4xl">
+              Built for traveling across Province No. 3
+            </h2>
+          </div>
+          <p className="max-w-lg text-sm text-stone-600">
+            Practical regional data, PostgreSQL-backed itinerary planning,
+            document uploads, and community trail reviews.
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, index) => (
             <FeatureCard
               key={feature.title}
