@@ -38,11 +38,37 @@ function createUploader({ folder, types, maxSize, field }) {
   return upload.single(field);
 }
 
+const PDF_AND_IMAGE_TYPES = {
+  ...IMAGE_TYPES,
+  ...PDF_TYPES,
+};
+
 export const uploadAvatar = createUploader({
   folder: "avatars",
   types: IMAGE_TYPES,
   maxSize: 2 * 1024 * 1024,
   field: "avatar",
+});
+
+export const uploadDestinationImage = createUploader({
+  folder: "destinations",
+  types: IMAGE_TYPES,
+  maxSize: 4 * 1024 * 1024,
+  field: "imageFile",
+});
+
+export const uploadReviewPhoto = createUploader({
+  folder: "reviews",
+  types: IMAGE_TYPES,
+  maxSize: 3 * 1024 * 1024,
+  field: "photo",
+});
+
+export const uploadDocument = createUploader({
+  folder: "documents",
+  types: PDF_AND_IMAGE_TYPES,
+  maxSize: 5 * 1024 * 1024,
+  field: "file",
 });
 
 export const uploadPdf = createUploader({
