@@ -47,6 +47,7 @@ export default function ManageDestinations() {
 
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [imageFile, setImageFile] = useState(null);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -106,6 +107,7 @@ export default function ManageDestinations() {
   function cancelEdit() {
     setEditingId(null);
     setForm(EMPTY_FORM);
+    setImageFile(null);
     setErrors({});
     setServerError("");
   }
@@ -119,22 +121,36 @@ export default function ManageDestinations() {
     setSubmitting(true);
     setServerError("");
     try {
-      const payload = {
-        ...form,
-        rating: Number(form.rating) || 4.8,
-      };
+      const formData = new FormData();
+      formData.append("name", form.name);
+      formData.append("district", form.district);
+      formData.append("category", form.category);
+      formData.append("rating", String(Number(form.rating) || 4.8));
+      formData.append("duration", form.duration);
+      formData.append("bestTime", form.bestTime);
+      formData.append("entryFee", form.entryFee);
+      formData.append("location", form.location);
+      formData.append("shortDesc", form.shortDesc);
+      formData.append("fullDesc", form.fullDesc);
+      formData.append("highlights", form.highlights);
+      formData.append("image", form.image);
+      if (imageFile) {
+        formData.append("imageFile", imageFile);
+      }
+
       if (editingId) {
-        const res = await updateDestinationApi(editingId, payload);
+        const res = await updateDestinationApi(editingId, formData);
         setDestinations((prev) =>
           prev.map((d) => (d.id === editingId ? res.destination : d))
         );
         toast(`Updated "${res.destination.name}"`);
         cancelEdit();
       } else {
-        const res = await createDestinationApi(payload);
+        const res = await createDestinationApi(formData);
         setDestinations((prev) => [res.destination, ...prev]);
         toast(`Added "${res.destination.name}" to Bagmati Pradesh catalog`);
         setForm(EMPTY_FORM);
+        setImageFile(null);
       }
     } catch (err) {
       setServerError(err.message || "Unable to save destination");
@@ -380,11 +396,32 @@ export default function ManageDestinations() {
                 id="dest-image"
                 name="image"
                 type="url"
-                label="Image URL (optional)"
+                label="Image URL (or upload file below)"
                 placeholder="https://images.unsplash.com/..."
                 value={form.image}
                 onChange={handleChange}
               />
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="dest-imageFile"
+                  className="text-sm font-medium text-slate-700"
+                >
+                  Upload Destination Photo (Admin / Guide)
+                </label>
+                <input
+                  id="dest-imageFile"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                  className="w-full text-xs text-stone-600 file:mr-2 file:rounded-md file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:font-semibold file:text-white"
+                />
+                {imageFile && (
+                  <p className="text-xs text-emerald-700">
+                    Selected file: {imageFile.name}
+                  </p>
+                )}
+              </div>
 
               <div className="mt-2 flex gap-2">
                 <Button type="submit" disabled={submitting} className="flex-1">
