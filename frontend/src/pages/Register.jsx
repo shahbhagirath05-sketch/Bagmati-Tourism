@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import { validateRegister } from "../utils/validators";
+import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 
-export default function Register({ user }) {
+export default function Register() {
+  const { register } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -19,10 +23,6 @@ export default function Register({ user }) {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  if (user) {
-    return <Navigate to="/dashboard" replace />;
-  }
 
   function handleChange(event) {
     const { name, type, checked, value } = event.target;
@@ -42,20 +42,12 @@ export default function Register({ user }) {
     setSubmitting(true);
     setMessage("");
     try {
-      const payload = {
+      await register({
         name: form.name,
         email: form.email,
         password: form.password,
-      };
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok)
-        throw new Error(result.message || "Unable to create account");
+      toast("Account created! Please log in.");
       navigate("/login", {
         state: { message: "Account created. Please log in." },
       });
