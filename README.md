@@ -3,7 +3,7 @@
 Full-stack **Visit Nepal & Bagmati Pradesh Tourism & Tourist Guide** application built with React, Vite, Tailwind CSS v4, Express 5, and PostgreSQL.
 
 ## Repository
-- GitHub: `https://github.com/shahbhagirath05-sketch/Bagmati-Tourism`
+- GitHub: `https://github.com/shahbhagirath05-sketch/Bagmati-Tourism` (branch `sprint-4`)
 - Approach Walkthrough Video (under 5m 59s): `<!-- Paste your Loom / YouTube / Drive video link here before submitting -->`
 
 ## Sprint 2 Deliverables
@@ -27,3 +27,59 @@ Full-stack **Visit Nepal & Bagmati Pradesh Tourism & Tourist Guide** application
    - **Register Page** (`/register`) — `frontend/src/pages/Register.jsx`
    - **Terms & Conditions Page** (`/terms`) — `frontend/src/pages/Terms.jsx`
    - **404 Page** (`*`) — `frontend/src/pages/NotFound.jsx`
+
+## Sprint 3 Deliverables
+1. **Backend Auth & CORS Updates (`backend/`)**
+   - `server.js` — Added credentialed CORS headers (`CLIENT_URL`) alongside Vite `/api` proxy support for `/api/auth` and `/api/itineraries`.
+   - `src/controllers/authController.js` — Updated `login` to return `created_at` alongside `id`, `name`, `email`, and `role` (matching `register` and `me`), while issuing the `httpOnly` JWT cookie (`token`).
+2. **Frontend Auth Integration & Routing (`frontend/src/`)**
+   - `App.jsx` — Hydrates the active user session via `GET /api/auth/me` with an `authLoading` guard, handles `POST /api/auth/logout`, and mounts the `/dashboard` route.
+   - `pages/Register.jsx` — Connects registration form to `POST /api/auth/register`, creates hashed-password users in PostgreSQL, and redirects to `/login`.
+   - `pages/Login.jsx` — Connects login form to `POST /api/auth/login` (`credentials: "include"`), updates session state, and redirects to `/dashboard`.
+   - `components/layout/Navbar.jsx` & `components/landing/CallToAction.jsx` — Adds `Dashboard` links and authenticated user controls (`Namaste, <name>`, `Log out`).
+3. **Dashboard Page Implemented**
+   - **Dashboard Page** (`/dashboard`) — `frontend/src/pages/Dashboard.jsx` verifies the authenticated session via `GET /api/auth/me`, displays the user's **User Name**, **Role**, **Email**, and **Date & Time Created** (`created_at`), and lists/deletes saved Bagmati itineraries from `/api/itineraries`.
+
+
+## Sprint 4 Deliverables (Added for Full Parity with WEBDEV_39BATCH_FULL)
+1. **Backend Security, Uploads, Password Reset & Admin (`backend/`)**
+   - Packages added: `cors`, `express-rate-limit`, `multer`, `nodemailer`.
+   - `src/config/paths.js` & `src/config/seedAdmin.js` — Upload root directory and optional admin seeding (`ADMIN_EMAIL`, `ADMIN_PASSWORD`).
+   - `src/models/passwordResetModel.js` & `src/models/userModel.js` — `password_resets` table, `avatar_path` column migration, `upsertAdmin`, `findAllUsers`, `updateRole`, and `setAvatar`.
+   - `src/middleware/upload.js`, `src/middleware/checkFileSignature.js`, `src/middleware/rateLimit.js` — Multer uploaders, magic-byte file verification, and password reset rate limiters.
+   - `src/middleware/authMiddleware.js` — Attaches full `req.user` and exports `authorize(...roles)`.
+   - `src/middleware/errorHandler.js` — Handles `LIMIT_FILE_SIZE` (`413`) and `LIMIT_UNEXPECTED_FILE` (`400`).
+   - `src/utils/files.js`, `src/utils/mailer.js`, `src/utils/emailTemplates.js` — Safe upload removal and console/ethereal/SMTP email sending.
+   - `src/controllers/passwordController.js`, `src/controllers/profileController.js`, `src/controllers/adminController.js` + `src/routes/profileRoutes.js`, `src/routes/adminRoutes.js`.
+   - `src/scripts/showUsers.js` & `src/scripts/resetUsers.js` — Database maintenance scripts.
+   - `server.js` — Uses `cors` package, serves `/uploads/avatars`, mounts `/api/profile` and admin-only `/api/admin`.
+2. **Frontend Architecture, Auth Guards, Profile & Admin (`frontend/src/`)**
+   - `api/` — `client.js`, `auth.js`, `profile.js`, `itineraries.js`, `destinations.js`, `guides.js`, `admin.js`.
+   - `context/` — `AuthContext.js`, `AuthProvider.jsx`, `ToastContext.js`, `ToastProvider.jsx`.
+   - `hooks/` — `useAuth.js`, `useToast.js`, `useDebounce.js`.
+   - `routes/` — `ProtectedRoute.jsx`, `GuestRoute.jsx`, `RoleRoute.jsx`.
+   - `components/ui/Avatar.jsx`, `components/ui/ToastContainer.jsx`, `components/profile/AvatarUploader.jsx`.
+   - `pages/` — `About.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`, `Profile.jsx`, `Forbidden.jsx`, `AdminUsers.jsx`, `GuideDashboard.jsx`, `ManageDestinations.jsx`.
+   - `utils/urls.js` & strengthened `utils/validators.js` (`validateRegister`, `validateLogin`, `validateForgot`, `validateReset`, `validateDestinationForm`).
+   - `App.jsx` — Lazy-loaded routes wrapped in `Suspense`, `GuestRoute`, `ProtectedRoute`, and `RoleRoute`.
+   - `public/favicon.svg` & `.env.example` added.
+3. **Full Destinations & Itineraries CRUD + RBAC (`/api/destinations`, `/api/itineraries`)**
+   - `backend/src/models/destinationModel.js` — PostgreSQL `destinations` table auto-seeded on startup.
+   - `backend/src/controllers/destinationController.js` & `backend/src/routes/destinationRoutes.js` — Public `GET /api/destinations` & `GET /api/destinations/:id`; `guide` + `admin` `POST` & `PUT`; `admin`-only `DELETE`.
+   - `backend/src/controllers/itineraryController.js` & `backend/src/routes/itineraryRoutes.js` — Owner-or-`admin` `PUT /api/itineraries/:id` and `DELETE /api/itineraries/:id`, plus inline editing in `pages/Dashboard.jsx`.
+   - `backend/src/utils/validator.js` — Enforced registration name length, password complexity (min 8 chars with letter and digit), email validation, and destination payload validation.
+
+## Guide Role Workflow
+1. **Backend (`backend/`)**
+   - `src/models/guideModel.js` — PostgreSQL tables `guide_profiles` and `guide_bookings`.
+   - `src/controllers/guideController.js` & `src/routes/guideRoutes.js` — Mounted at `/api/guides` (protected):
+     - `GET /api/guides/me/profile` & `PUT /api/guides/me/profile` (`guide`, `admin`) — Create/update public guide profile.
+     - `GET /api/guides/bookings/incoming` (`guide`, `admin`) — List incoming booking requests (all bookings for `admin`).
+     - `PUT /api/guides/bookings/:id/status` (`guide`, `admin`) — Confirm or decline a booking.
+     - `POST /api/guides/bookings`, `GET /api/guides/bookings/mine`, `PUT /api/guides/bookings/:id/cancel` — Traveler booking workflow.
+   - `GET /api/tourism/guides` now merges published database guide profiles with the default catalog guides.
+2. **Frontend (`frontend/src/`)**
+   - `api/guides.js` — Guide profile and booking API helpers.
+   - `pages/GuideDashboard.jsx` — Protected `/guide` portal for `guide` and `admin` roles to manage their public profile and respond to booking requests.
+   - `components/tourism/GuideDirectory.jsx` — Sends real booking requests to PostgreSQL with optional notes and live cost estimation.
+   - `pages/Dashboard.jsx` — Shows **My Guide Bookings** with status pills and cancel action.

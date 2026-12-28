@@ -66,16 +66,10 @@ export default function StayExplorer({ stays, activeDistrict, searchKeyword }) {
                 <span className="absolute left-3 top-3 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-semibold text-white">
                   {stay.districtLabel}
                 </span>
-                <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-900">
-                  ★ {stay.rating}
-                </span>
               </div>
 
               <div className="flex flex-1 flex-col p-5">
-                <span className="w-fit rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                  {stay.type}
-                </span>
-                <h3 className="mt-2 text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-900">
                   {stay.name}
                 </h3>
                 <p className="mt-1 flex-1 text-sm text-slate-600">

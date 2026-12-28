@@ -6,18 +6,24 @@ import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import { validateLogin } from "../utils/validators";
+import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 
-export default function Login({ onAuthSuccess }) {
+export default function Login() {
+  const { login } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(location.state?.message || "");
+  const [isNotice, setIsNotice] = useState(Boolean(location.state?.message));
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
     setForm((current) => ({ ...current, [e.target.name]: e.target.value }));
     setMessage("");
+    setIsNotice(false);
   }
 
   async function handleSubmit(e) {
@@ -28,17 +34,12 @@ export default function Login({ onAuthSuccess }) {
 
     setSubmitting(true);
     setMessage("");
+    setIsNotice(false);
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(form),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.message || "Unable to log in");
-      if (onAuthSuccess) onAuthSuccess(result.user);
-      navigate("/");
+      await login(form);
+      toast("Welcome back!");
+      const destination = location.state?.from?.pathname || "/dashboard";
+      navigate(destination, { replace: true });
     } catch (error) {
       setMessage(error.message || "Unable to connect to the server");
     } finally {
@@ -61,9 +62,7 @@ export default function Login({ onAuthSuccess }) {
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {message && (
-          <Alert type={location.state?.message ? "success" : "error"}>
-            {message}
-          </Alert>
+          <Alert type={isNotice ? "success" : "error"}>{message}</Alert>
         )}
         <Input
           id="email"
@@ -85,6 +84,14 @@ export default function Login({ onAuthSuccess }) {
           onChange={handleChange}
           error={errors.password}
         />
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password"
+            className="text-sm font-medium text-brand-700 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Logging in..." : "Log in"}
         </Button>

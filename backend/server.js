@@ -1,21 +1,40 @@
 import "dotenv/config";
+import path from "node:path";
 import express from "express";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notfound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { initDb } from "./src/config/initDb.js";
-import { protect } from "./src/middleware/authMiddleware.js";
+import { UPLOAD_ROOT } from "./src/config/paths.js";
+import { protect, authorize } from "./src/middleware/authMiddleware.js";
 import authRoutes from "./src/routes/authRoutes.js";
+import profileRoutes from "./src/routes/profileRoutes.js";
+import adminRoutes from "./src/routes/adminRoutes.js";
 import tourismRoutes from "./src/routes/tourismRoutes.js";
+import destinationRoutes from "./src/routes/destinationRoutes.js";
 import itineraryRoutes from "./src/routes/itineraryRoutes.js";
+import guideRoutes from "./src/routes/guideRoutes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8000;
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+
+app.use(
+  cors({
+    origin: CLIENT_URL,
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
+app.use(
+  "/uploads/avatars",
+  express.static(path.join(UPLOAD_ROOT, "avatars"), { maxAge: "7d" })
+);
 
 app.get("/", (req, res) => {
   res.send("Visit Nepal - Bagmati Pradesh API says namaste");
@@ -29,13 +48,17 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/profile", protect, profileRoutes);
+app.use("/api/admin", protect, authorize("admin"), adminRoutes);
 app.use("/api/tourism", tourismRoutes);
+app.use("/api/destinations", destinationRoutes);
 app.use("/api/itineraries", protect, itineraryRoutes);
+app.use("/api/guides", protect, guideRoutes);
 
 app.get("/api/about", (req, res) => {
   res.json({
     project: "Visit Nepal - Bagmati Pradesh Tourism Portal",
-    version: "v1.0.0",
+    version: "v1.1.0",
   });
 });
 
